@@ -1,0 +1,30 @@
+{
+  "name": "journal-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Journal (HAMROH CARGO) modular backend",
+  "workspaces": [
+    "apps/api"
+  ],
+  "engines": {
+    "node": ">=22.13.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace @journal/api",
+    "build": "npm run build --workspace @journal/api",
+    "start": "npm run start --workspace @journal/api",
+    "typecheck": "npm run typecheck --workspace @journal/api",
+    "lint": "npm run lint --workspace @journal/api",
+    "format": "npm run format --workspace @journal/api",
+    "test": "npm run test --workspace @journal/api",
+    "test:coverage": "npm run test:coverage --workspace @journal/api",
+    "prisma:generate": "npm run prisma:generate --workspace @journal/api",
+    "prisma:validate": "npm run prisma:validate --workspace @journal/api",
+    "prisma:migrate": "npm run prisma:migrate --workspace @journal/api",
+    "prisma:migrate:deploy": "npm run prisma:migrate:deploy --workspace @journal/api",
+    "prisma:studio": "npm run prisma:studio --workspace @journal/api",
+    "db:seed": "npm run db:seed --workspace @journal/api",
+    "verify": "npm run lint && npm run typecheck && npm run test && npm run build"
+  }
+}

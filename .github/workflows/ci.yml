@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: journal_test
+          POSTGRES_USER: journal
+          POSTGRES_PASSWORD: journal
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U journal -d journal_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://journal:journal@localhost:5432/journal_test?schema=public
+      JOURNAL_TEST_DATABASE_URL: postgresql://journal:journal@localhost:5432/journal_test?schema=public
+      JOURNAL_RUN_DB_TESTS: '1'
+      JWT_ACCESS_SECRET: ci-only-access-key-at-least-32-characters
+      JWT_REFRESH_SECRET: ci-only-refresh-key-at-least-32-characters
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npm run prisma:generate
+
+      - name: Validate schema and migrate PostgreSQL
+        run: npm run prisma:validate && npm run prisma:migrate:deploy
+
+      - name: Seed demonstration accounts
+        run: npm run db:seed
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Unit and integration tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
